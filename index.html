@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn: Skill mkt-notification</title>
+  <style>
+    :root {
+      --primary:       #FFBA00;
+      --primary-dark:  #E6A800;
+      --primary-light: #FFF8E0;
+      --primary-text:  #1C1400;
+      --ink:           #1A1A2E;
+      --ink-soft:      #4A4A6A;
+      --good:          #15803D;
+      --good-light:    #DCFCE7;
+      --warn:          #B45309;
+      --warn-light:    #FEF3C7;
+      --bad:           #DC2626;
+      --bad-light:     #FEE2E2;
+      --neutral-light: #E0EDFF;
+      --neutral-text:  #1E3A8A;
+      --border:        #E8E4DA;
+      --bg-soft:       #FAFAF7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--ink); background: #fff; line-height: 1.65; }
+
+    /* ── HERO ───────────────────────────────────────── */
+    .hero {
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 52px 24px 44px;
+      text-align: center;
+    }
+    .hero-inner { max-width: 720px; margin: 0 auto; }
+    .hero h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
+    .hero p  { font-size: 1.05rem; opacity: .82; max-width: 560px; margin: 0 auto; }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(0,0,0,.12);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: .78rem;
+      font-weight: 600;
+      margin-top: 18px;
+      letter-spacing: .02em;
+    }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      background: #fff;
+      border-bottom: 2px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    nav ul {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      list-style: none;
+      padding: 0 16px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+    }
+    nav ul li a {
+      display: block;
+      padding: 13px 20px;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color .15s, border-color .15s;
+    }
+    nav ul li a:hover { color: var(--primary-dark); border-bottom-color: var(--primary); }
+
+    /* ── LAYOUT ──────────────────────────────────────── */
+    main { max-width: 1060px; margin: 0 auto; padding: 48px 24px 80px; }
+    section { margin-bottom: 64px; }
+
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 22px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid var(--primary);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 { font-size: 1.05rem; font-weight: 700; margin: 24px 0 10px; color: var(--ink); }
+
+    /* ── CALLOUT ─────────────────────────────────────── */
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .callout.info  { background: var(--primary-light); border-left: 4px solid var(--primary); }
+    .callout.good  { background: var(--good-light);    border-left: 4px solid var(--good); }
+    .callout.warn  { background: var(--warn-light);    border-left: 4px solid var(--warn); }
+    .callout-icon  { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+    .callout-body  { font-size: .93rem; line-height: 1.6; }
+    .callout-body strong { display: block; margin-bottom: 4px; font-size: .95rem; }
+
+    /* ── PIPELINE ────────────────────────────────────── */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      margin: 20px 0;
+      justify-content: center;
+    }
+    .pipe-step {
+      background: var(--primary-light);
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--primary-text);
+    }
+    .pipe-arrow { font-size: 1.3rem; color: var(--primary-dark); padding: 0 6px; }
+
+    /* ── 3 USER STEPS ────────────────────────────────── */
+    .user-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 24px 0; }
+    @media (max-width: 700px) { .user-steps { grid-template-columns: 1fr; } }
+
+    .us-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 20px;
+      position: relative;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .us-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(255,186,0,.18); }
+    .us-num {
+      width: 38px; height: 38px;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+    .us-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .us-card p  { font-size: .9rem; color: var(--ink-soft); }
+    .us-card ul { font-size: .9rem; color: var(--ink-soft); padding-left: 16px; margin-top: 6px; }
+    .us-card ul li { margin-bottom: 4px; }
+    .us-connector { display: flex; align-items: center; justify-content: center; color: var(--primary-dark); font-size: 1.8rem; font-weight: 700; }
+    @media (max-width: 700px) { .us-connector { transform: rotate(90deg); } }
+
+    /* ── CODE ────────────────────────────────────────── */
+    pre, code { font-family: 'Menlo', 'Consolas', monospace; }
+    pre {
+      background: #1A1A2E;
+      color: #F0F0F7;
+      padding: 18px 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: .84rem;
+      margin: 12px 0;
+      line-height: 1.65;
+    }
+    code {
+      background: var(--primary-light);
+      color: #7A5800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: .86em;
+      border: 1px solid #F0D070;
+    }
+
+    /* ── TABLES ──────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th {
+      background: var(--primary-light);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      color: var(--primary-text);
+    }
+    td { padding: 10px 14px; border: 1px solid var(--border); vertical-align: top; }
+    tr:nth-child(even) td { background: var(--bg-soft); }
+
+    /* ── COMPARISON TABLE ────────────────────────────── */
+    .cmp th:first-child { width: 22%; }
+    .cmp .win td:nth-child(3) { background: #ECFDF5; }
+    .cmp .lose td:nth-child(3) { background: #FEF2F2; }
+    .tag {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 2px 9px;
+      font-size: .77rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag.good { background: var(--good-light);    color: var(--good); }
+    .tag.warn { background: var(--warn-light);    color: var(--warn); }
+    .tag.bad  { background: var(--bad-light);     color: var(--bad);  }
+    .tag.neu  { background: var(--neutral-light); color: var(--neutral-text); }
+    .tag.hi   { background: var(--primary-light); color: #7A5800; }
+
+    /* ── EXAMPLES ────────────────────────────────────── */
+    .examples-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+    @media (max-width: 680px) { .examples-grid { grid-template-columns: 1fr; } }
+
+    .example-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      background: #fff;
+      transition: box-shadow .2s;
+    }
+    .example-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+    .example-card.special { border-color: var(--primary); background: var(--primary-light); }
+
+    .eg-label {
+      font-size: .74rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .eg-badge {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+    .example-card .prompt {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px 14px;
+      font-size: .88rem;
+      font-style: italic;
+      color: var(--ink);
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+    .example-card.special .prompt { border-color: var(--primary-dark); }
+    .example-card .result { font-size: .85rem; color: var(--ink-soft); }
+    .example-card .result strong { color: var(--ink); font-weight: 700; }
+
+    /* ── CHECKLIST ───────────────────────────────────── */
+    .checklist { list-style: none; padding: 0; }
+    .checklist li {
+      padding: 8px 0 8px 30px;
+      position: relative;
+      font-size: .92rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: '☐';
+      position: absolute;
+      left: 0;
+      color: var(--primary-dark);
+      font-size: 1.15rem;
+      line-height: 1.4;
+    }
+
+    /* ── REFERENCE ACCORDION FEEL ────────────────────── */
+    .ref-block {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .ref-block-header {
+      background: var(--bg-soft);
+      padding: 14px 20px;
+      font-weight: 700;
+      font-size: .95rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ref-block-body { padding: 16px 20px; }
+
+    /* ── ERROR TABLE ─────────────────────────────────── */
+    .err-table td:first-child {
+      font-family: monospace;
+      font-size: .82rem;
+      color: var(--bad);
+    }
+
+    /* ── SUMMARY BOXES ───────────────────────────────── */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr; } }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 24px 40px;
+      text-align: center;
+      font-size: .85rem;
+      font-weight: 600;
+      opacity: .9;
+    }
+
+    a { color: var(--primary-dark); }
+    a:hover { color: var(--ink); }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Skill mkt-notification</h1>
+    <p>Gửi push notification cá nhân hóa đến từng user — chỉ cần 1 prompt. Không cần OnFlow, không cần UCDP, không chờ ngày hôm sau.</p>
+    <div class="badge">version 1.2 · group: Community · owner: @dattruong-mkt</div>
+  </div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <ul>
+    <li><a href="#comparison">So sánh</a></li>
+    <li><a href="#overview">Tổng quan</a></li>
+    <li><a href="#howto">Cách dùng</a></li>
+    <li><a href="#examples">Ví dụ Prompt</a></li>
+    <li><a href="#reference">Reference</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ═══ 1. SO SÁNH ═══ -->
+<section id="comparison">
+  <h2>📊 So sánh với OnFlow thủ công</h2>
+
+  <div class="callout info">
+    <div class="callout-icon">📌</div>
+    <div class="callout-body">
+      Phương pháp cũ: tạo campaign thủ công qua Back Office → UCDP → OnFlow theo quy trình
+      <a href="https://701search.atlassian.net/wiki/spaces/MAR/pages/4817813664" target="_blank">(EN) OnFlow — Intern Guide</a>.
+      Phương pháp mới: skill <code>mkt-notification</code> qua Cowork / Claude Code.
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th>Tiêu chí</th>
+          <th>OnFlow thủ công</th>
+          <th>Skill mkt-notification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="win">
+          <td><strong>Thời gian setup</strong></td>
+          <td>1–2 ngày (segment sync 11 AM hôm sau)</td>
+          <td><span class="tag hi">⚡ ~5 phút</span> — gửi ngay sau khi confirm</td>
+        </tr>
+        <tr class="win">
+          <td><strong>Access yêu cầu</strong></td>
+          <td>Back Office + OnFlow + UCDP + pass exam</td>
+          <td><span class="tag good">Không cần</span> — chỉ cần Cowork / Claude Code</td>
+        </tr>
+        <tr class="win">
+          <td><strong>Cá nhân hóa message</strong></td>
+          <td>Cùng title/body cho tất cả users</td>
+          <td><span class="tag good">Cá nhân hóa</span> — title, body, URL riêng từng user</td>
+        </tr>
+        <tr class="win">
+          <td><strong>Cá nhân hóa URL</strong></td>
+          <td>1 Redirect URL duy nhất cho toàn segment</td>
+          <td><span class="tag good">URL riêng</span> — build theo category &amp; khu vực từng user</td>
+        </tr>
+        <tr class="win">
+          <td><strong>Độ linh hoạt targeting</strong></td>
+          <td>UCDP Custom Query — cần Dataform + DAM access</td>
+          <td><span class="tag good">SQL tự do</span> — không cần Dataform, không cần DAM</td>
+        </tr>
+        <tr class="win">
+          <td><strong>Kiểm soát chi phí BQ</strong></td>
+          <td>Không có gate — tốn bao nhiêu cứ chạy</td>
+          <td><span class="tag good">Dry run gate</span> — tự động block nếu &gt; 20 GB</td>
+        </tr>
+        <tr class="win">
+          <td><strong>Confirm trước khi gửi</strong></td>
+          <td>Không hiển thị user count trước activate</td>
+          <td><span class="tag good">Xác nhận rõ</span> — hiển thị số user + preview message</td>
+        </tr>
+        <tr class="win">
+          <td><strong>Kỹ năng cần thiết</strong></td>
+          <td>Cần training + pass exam OnFlow</td>
+          <td><span class="tag good">Chỉ cần mô tả bằng tiếng Việt</span></td>
+        </tr>
+        <tr class="lose">
+          <td><strong>Frequency cap</strong></td>
+          <td><span class="tag good">Bắt buộc</span> — max 3 noti/ngày/user</td>
+          <td><span class="tag bad">Không có</span> — dễ spam nếu chạy nhiều campaign/ngày</td>
+        </tr>
+        <tr class="lose">
+          <td><strong>Admin approval</strong></td>
+          <td><span class="tag good">Có</span> — Admin review trước khi Activate</td>
+          <td><span class="tag bad">Không có</span> — gửi ngay sau khi user confirm</td>
+        </tr>
+        <tr class="lose">
+          <td><strong>Channels hỗ trợ</strong></td>
+          <td>Push · In-App · Content Card · ZNS</td>
+          <td><span class="tag warn">Push only</span> — chưa support kênh khác</td>
+        </tr>
+        <tr class="lose">
+          <td><strong>Dashboard analytics</strong></td>
+          <td><span class="tag good">Có</span> — Looker Studio + BQ <code>onflow__campaign_daily</code></td>
+          <td><span class="tag warn">Hạn chế</span> — chỉ có execution log trong n8n</td>
+        </tr>
+        <tr class="lose">
+          <td><strong>A/B Testing</strong></td>
+          <td><span class="tag good">Có</span> — OnFlow native</td>
+          <td><span class="tag bad">Không có</span></td>
+        </tr>
+        <tr class="lose">
+          <td><strong>Recurring / scheduled</strong></td>
+          <td><span class="tag good">Có</span> — Date-time trigger built-in</td>
+          <td><span class="tag warn">Chưa có</span> — phải trigger thủ công mỗi lần</td>
+        </tr>
+        <tr>
+          <td><strong>Event-based trigger</strong></td>
+          <td><span class="tag good">Có</span> — qua Google Tag Manager</td>
+          <td><span class="tag bad">Không có</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="summary-grid">
+    <div class="callout good">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <strong>Dùng skill khi:</strong>
+        <ul style="margin-top:6px; padding-left:16px;">
+          <li>Cần gửi nhanh, không chờ hôm sau</li>
+          <li>Muốn personalize title/body/URL theo từng user</li>
+          <li>Segment phức tạp, cần SQL linh hoạt</li>
+          <li>Team không có OnFlow/UCDP access</li>
+          <li>One-shot campaign thử nghiệm nhanh</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>Vẫn dùng OnFlow khi:</strong>
+        <ul style="margin-top:6px; padding-left:16px;">
+          <li>Cần recurring / scheduled campaign</li>
+          <li>Cần In-App, Content Card hoặc ZNS</li>
+          <li>Cần A/B testing</li>
+          <li>Campaign lớn, cần Admin approval</li>
+          <li>Cần dashboard analytics đầy đủ</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 2. TỔNG QUAN ═══ -->
+<section id="overview">
+  <h2>💡 Tổng quan</h2>
+
+  <div class="callout info">
+    <div class="callout-icon">🔔</div>
+    <div class="callout-body">
+      <strong>Skill làm gì?</strong>
+      Từ 1 prompt mô tả segment → Claude tự động query BigQuery, ước tính chi phí, đếm users, xin confirm, rồi gửi push notification cá nhân hóa (tên, title, body, URL riêng từng user) qua n8n → Onflow API.
+    </div>
+  </div>
+
+  <h3>Pipeline hệ thống</h3>
+  <div class="pipeline">
+    <div class="pipe-step">Prompt MKT</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Cowork / Claude</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">BigQuery</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">n8n Workflow</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Onflow API</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">📱 User nhận</div>
+  </div>
+</section>
+
+<!-- ═══ 3. CÁCH DÙNG ═══ -->
+<section id="howto">
+  <h2>🚀 Cách dùng — 3 bước</h2>
+
+  <div class="callout good">
+    <div class="callout-icon">✅</div>
+    <div class="callout-body">
+      Toàn bộ quy trình chỉ cần bạn làm 3 việc. Phần còn lại Claude + n8n tự xử lý.
+    </div>
+  </div>
+
+  <div class="user-steps">
+
+    <div class="us-card">
+      <div class="us-num">1</div>
+      <h4>Viết prompt trên Cowork / Claude Code</h4>
+      <p>Mô tả <strong>3 thứ</strong> trong prompt:</p>
+      <ul>
+        <li><strong>Segment:</strong> Ai sẽ nhận? (ví dụ: users xem xe máy ở HCM trong 7 ngày)</li>
+        <li><strong>Title:</strong> Tiêu đề notification — có thể dùng <code>{{name}}</code>, <code>{{category}}</code></li>
+        <li><strong>Body:</strong> Nội dung notification</li>
+      </ul>
+      <p style="margin-top: 10px; font-size: .85rem; color: var(--warn);">Nếu thiếu title hoặc body, Claude sẽ hỏi lại trước khi tiếp tục.</p>
+    </div>
+
+    <div class="us-card">
+      <div class="us-num">2</div>
+      <h4>Xác nhận khi Claude hỏi</h4>
+      <p>Claude sẽ hỏi bạn xác nhận <strong>2 lần</strong>:</p>
+      <ul>
+        <li><strong>Chi phí query:</strong> Nếu ước tính 5–20 GB, Claude sẽ hỏi trước khi chạy thật</li>
+        <li><strong>Số lượng user:</strong> Claude hiển thị chính xác số user + preview message trước khi gửi</li>
+      </ul>
+      <p style="margin-top:10px; font-size:.85rem;">Trả lời <strong>"yes"</strong> để gửi, <strong>"no"</strong> để huỷ.</p>
+    </div>
+
+    <div class="us-card">
+      <div class="us-num">3</div>
+      <h4>Xem kết quả qua email</h4>
+      <p>Sau khi bạn confirm, n8n tự động:</p>
+      <ul>
+        <li>Chạy BigQuery lấy danh sách users</li>
+        <li>Build URL cá nhân hóa cho từng user</li>
+        <li>Gửi notification theo batch 1.000 users/lần</li>
+        <li>Gửi <strong>email báo cáo</strong> khi campaign hoàn thành (tổng số users đã gửi)</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ 4. VÍ DỤ PROMPT ═══ -->
+<section id="examples">
+  <h2>✍️ Ví dụ Prompt</h2>
+
+  <div class="examples-grid">
+
+    <div class="example-card">
+      <div class="eg-label">Ví dụ 1 — Adview xe máy HCM</div>
+      <div class="prompt">
+        "Gửi notification cho users đã xem (adview) xe máy ở HCM trong 7 ngày.<br>
+        Title: 'Chào {{name}}, bạn đang tìm {{category}}'<br>
+        Body: 'Chợ có nhiều tin {{category}} mới đăng. Xem ngay!'"
+      </div>
+      <div class="result"><strong>Kết quả:</strong> Mỗi user nhận title/body/URL riêng theo đúng category và khu vực đang xem.</div>
+    </div>
+
+    <div class="example-card">
+      <div class="eg-label">Ví dụ 2 — Lead ngành Job Hà Nội</div>
+      <div class="prompt">
+        "Push notification đến users có lead ngành Job hôm qua ở Hà Nội.<br>
+        Title: 'Tin tuyển dụng phù hợp với bạn!'<br>
+        Body: 'Có vị trí mới tại Hà Nội. Ứng tuyển ngay!'"
+      </div>
+      <div class="result"><strong>Kết quả:</strong> Chỉ nhắm users có lead (click vào tin) trong ngành Job ở Hà Nội ngày hôm qua.</div>
+    </div>
+
+    <div class="example-card">
+      <div class="eg-label">Ví dụ 3 — Sellers BDS hết hạn</div>
+      <div class="prompt">
+        "Gửi thông báo cho sellers có tin BDS hết hạn hôm qua.<br>
+        Title: 'Tin đăng của bạn đã hết hạn'<br>
+        Body: 'Tin {{category_name}} hết hạn rồi. Gia hạn ngay để tiếp cận người mua!'"
+      </div>
+      <div class="result"><strong>Kết quả:</strong> Nhắm đúng sellers có listing hết hạn, URL dẫn đến trang listing tương ứng.</div>
+    </div>
+
+    <div class="example-card special">
+      <div class="eg-label">
+        Ví dụ 4 — Chưa biết segment nào
+        <span class="eg-badge">Gợi ý</span>
+      </div>
+      <div class="prompt">
+        "Giúp tôi gửi notification cho users quan tâm đến xe máy."
+      </div>
+      <div class="result">
+        <strong>Claude sẽ hỏi gợi ý lại:</strong>
+        <br><br>
+        <em style="font-size:.86rem; color: var(--ink);">"Bạn muốn nhắm tập users nào cụ thể hơn? Ví dụ:<br>
+        • Users đã <strong>xem</strong> tin xe máy trong 7 ngày gần đây<br>
+        • Users đã <strong>click vào tin</strong> (lead) ngành xe máy<br>
+        • Users có <strong>tin đăng xe máy</strong> sắp hết hạn<br>
+        Khu vực nào? (HCM, Hà Nội, toàn quốc...)"</em>
+        <br><br>
+        Trả lời câu hỏi của Claude là đủ để tiếp tục.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ 5. REFERENCE ═══ -->
+<section id="reference">
+  <h2>📚 Reference</h2>
+
+  <!-- Pipeline chi tiết -->
+  <div class="ref-block">
+    <div class="ref-block-header">⚙️ Pipeline kỹ thuật chi tiết (8 nodes n8n)</div>
+    <div class="ref-block-body">
+      <pre>Webhook → BQ Dry Run → Cost Check → IF Cost Gate
+                                        ↓ (pass)
+                               BigQuery → Remove Duplicates → URL Builder API
+                                                                      ↓
+                                               Code JS (map URL) → Split In Batches (1000/batch)
+                                                                              ↓ [loop]
+                                              Set notification_url → Build Batch Payload → HTTP → Onflow
+                                                                                              ↓
+                                                                               Log → Gmail Batch Status
+                                                                                    Gmail Campaign Report</pre>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <tr><th>Thành phần</th><th>Giá trị</th></tr>
+          <tr><td>n8n Webhook URL</td><td><code>https://workflows.chotot.com/public/webhook/mkt-v2</code></td></tr>
+          <tr><td>n8n Workflow ID</td><td><code>BZEhlg3bhDTmaSc9</code></td></tr>
+          <tr><td>BigQuery Project</td><td><code>chotot-dwh</code></td></tr>
+          <tr><td>URL Builder API</td><td><code>https://gateway.chotot.com/api-uni/public/v1/url-build/friendly</code></td></tr>
+          <tr><td>Onflow Template (test)</td><td><code>dat_test_notification_temlate_n8n</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cột SQL -->
+  <div class="ref-block">
+    <div class="ref-block-header">🗂️ Cột SQL bắt buộc (6 alias cố định)</div>
+    <div class="ref-block-body">
+      <div class="callout warn" style="margin-top:0;">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-body">SQL phải trả về đúng 6 alias này. Sai tên hoặc thiếu cột → n8n không gửi được.</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>SQL Alias</th><th>n8n field</th><th>Vai trò</th><th>Lưu ý</th></tr>
+          <tr><td><code>chotot_id</code></td><td><code>user_key</code></td><td>User key gửi notification</td><td>Phải là STRING — dùng <code>CAST(... AS STRING)</code></td></tr>
+          <tr><td><code>notification_name</code></td><td><code>params.name</code></td><td>Tên trong lời chào</td><td>Dùng <code>COALESCE(..., 'Bạn')</code> làm fallback</td></tr>
+          <tr><td><code>notification_title</code></td><td><code>params.title</code></td><td>Tiêu đề notification</td><td>Cá nhân hóa theo từng user</td></tr>
+          <tr><td><code>notification_body</code></td><td><code>params.body</code></td><td>Nội dung notification</td><td>Cá nhân hóa theo từng user</td></tr>
+          <tr><td><code>cg</code></td><td>URL Builder param</td><td>Category ID</td><td>n8n dùng để build URL đích</td></tr>
+          <tr><td><code>region_v2</code></td><td>URL Builder param</td><td>Region ID</td><td><code>0</code> = toàn quốc</td></tr>
+        </table>
+      </div>
+      <h3 style="margin-top:16px;">Region IDs thường dùng</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>region_v2</th><th>Khu vực</th><th>region_v2</th><th>Khu vực</th></tr>
+          <tr><td><code>13000</code></td><td>Tp Hồ Chí Minh</td><td><code>4019</code></td><td>Hải Phòng</td></tr>
+          <tr><td><code>12000</code></td><td>Hà Nội</td><td><code>0</code></td><td>Toàn quốc</td></tr>
+          <tr><td><code>5027</code></td><td>Cần Thơ</td><td></td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost gate -->
+  <div class="ref-block">
+    <div class="ref-block-header">💰 Dry Run Cost Gate</div>
+    <div class="ref-block-body">
+      <p style="font-size:.9rem; margin-bottom:12px;">Trước khi chạy query thật, Claude ước tính chi phí bằng dry run (không tốn GB). Quy tắc:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>GB ước tính</th><th>Hành động</th></tr>
+          <tr><td>&lt; 5 GB</td><td>✅ Tự động tiếp tục, không cần confirm</td></tr>
+          <tr><td>5 – 20 GB</td><td>⚠️ Hiển thị estimate + hỏi xác nhận</td></tr>
+          <tr><td>≥ 20 GB</td><td>🚫 Dừng — yêu cầu thu hẹp segment</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checklist -->
+  <div class="ref-block">
+    <div class="ref-block-header">✅ Checklist trước khi gửi</div>
+    <div class="ref-block-body">
+      <ul class="checklist">
+        <li>SQL có đủ 6 cột: <code>chotot_id</code>, <code>notification_name</code>, <code>notification_title</code>, <code>notification_body</code>, <code>cg</code>, <code>region_v2</code></li>
+        <li><code>chotot_id</code> là kiểu STRING</li>
+        <li>WHERE clause có <code>AND v.platform IN ('Android', 'iOS')</code></li>
+        <li>Dry run GB &lt; 20 GB</li>
+        <li>Đã confirm user count trước khi gửi</li>
+        <li>Webhook trigger thành công: <code>{"message":"Workflow was started"}</code></li>
+        <li>n8n execution status: <code>success</code></li>
+        <li>Verify <code>notification_url</code> KHÔNG phải fallback <code>https://www.chotot.com</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Lỗi thường gặp -->
+  <div class="ref-block">
+    <div class="ref-block-header">🔧 Lỗi thường gặp</div>
+    <div class="ref-block-body">
+      <div class="table-wrap">
+        <table class="err-table">
+          <tr><th>Lỗi</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr>
+          <tr>
+            <td>notification_url = chotot.com (fallback)</td>
+            <td>URL Builder API trả về path null</td>
+            <td>Kiểm tra giá trị <code>cg</code>/<code>region_v2</code> trong n8n execution log</td>
+          </tr>
+          <tr>
+            <td>Webhook 404</td>
+            <td>Sai URL</td>
+            <td>Dùng đúng <code>public/webhook/mkt-v2</code></td>
+          </tr>
+          <tr>
+            <td>BQ node không nhận SQL</td>
+            <td>BQ node chưa dùng expression</td>
+            <td>Admin sửa SQL Query field thành <code>{{ $json.body.sql }}</code></td>
+          </tr>
+          <tr>
+            <td>status: "error" trong execution</td>
+            <td>SQL syntax hoặc BQ permission</td>
+            <td>Xem execution log, chạy <code>execute_sql_readonly</code> để debug</td>
+          </tr>
+          <tr>
+            <td>cg / region_v2 là NULL</td>
+            <td>UNNEST không match</td>
+            <td>Thêm <code>AND cat.category_id IS NOT NULL</code> vào WHERE</td>
+          </tr>
+          <tr>
+            <td>Onflow 429 Too Many Requests</td>
+            <td>Rate limit Onflow API</td>
+            <td>Giảm batch size trong Split In Batches node</td>
+          </tr>
+          <tr>
+            <td>notification_url bị dính liền (thiếu /)</td>
+            <td>Path không có leading slash</td>
+            <td>Kiểm tra expression có <code>'/' + $json.path</code> không</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  Skill mkt-notification v1.2 · Pipeline: Cowork → BigQuery → n8n (BZEhlg3bhDTmaSc9) → Onflow API · Cập nhật: 2026-04-21
+</footer>
+
+</body>
+</html>
